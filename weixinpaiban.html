@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微信公众号高级排版编辑器</title>
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.2.3/marked.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind 配置 - 扩展配色方案 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#722ED1',
+            accent: '#FF7D00',
+            academic: '#0F52BA',
+            tech: '#36B37E',
+            lifestyle: '#FF5630',
+            parenting: '#FFAB00',
+            creative: '#E94691',
+            corporate: '#2563EB',
+            minimalist: '#4B5563',
+            news: '#DC2626',      // 资讯头条风格主色
+            product: '#10B981',   // 产品推广风格主色
+            tutorial: '#6366F1',  // 教程指南风格主色
+            // 行业配色
+            automotive: '#E53E3E', // 汽车行业 - 红色系（代表速度与激情）
+            education: '#3182CE',  // 教育行业 - 蓝色系（代表知识与专业）
+            public: '#38A169',     // 民生行业 - 绿色系（代表生活与希望）
+            entertainment: '#ED8936', // 娱乐行业 - 橙色系（代表活力与欢乐）
+            career: '#805AD5',     // 职场行业 - 紫色系（代表专业与成功）
+            health: '#0C8599',     // 新增：健康医疗行业 - 青蓝色系（代表专业与信任）
+            dark: '#0F172A',
+            light: '#F9FAFB',
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+            serif: ['Noto Serif SC', 'serif'],
+            xiaowei: ['ZCOOL XiaoWei', 'serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+      }
+      .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.15);
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .text-gradient {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .toolbar-btn {
+        @apply p-2 rounded-md hover:bg-neutral-100 transition-all duration-300 text-neutral-700 hover:text-primary;
+      }
+      .toolbar-btn.active {
+        @apply bg-primary/10 text-primary;
+      }
+      .style-option {
+        @apply p-3 rounded-xl cursor-pointer transition-all duration-300 hover:bg-primary/5 border border-neutral-200;
+      }
+      .style-option.active {
+        @apply bg-primary/5 border-primary text-primary;
+      }
+      .module-card {
+        @apply p-5 rounded-xl my-6 transition-all duration-300;
+      }
+      .section-divider {
+        @apply my-8 border-0 h-px;
+      }
+      /* 行业特色工具类 */
+      .speed-lines {
+        position: relative;
+        overflow: hidden;
+      }
+      .speed-lines:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: skewX(-25deg);
+        animation: speedEffect 3s infinite;
+      }
+      @keyframes speedEffect {
+        0% { left: -100%; }
+        100% { left: 100%; }
+      }
+      .paper-texture {
+        background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23d1d5db' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+      }
+      .community-pattern {
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2338a169' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+      .stage-lights {
+        position: relative;
+      }
+      .stage-lights:before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: radial-gradient(ellipse at center, rgba(237,137,54,0.2) 0%,rgba(237,137,54,0) 70%);
+        z-index: 1;
+      }
+      .career-grid {
+        background-image: url("data:image/svg+xml,%3Csvg width='84' height='48' viewBox='0 0 84 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h12v6H0V0zm28 8h12v6H28V8zm14-8h12v6H42V0zm14 0h12v6H56V0zm0 8h12v6H56V8zM42 8h12v6H42V8zm0 16h12v6H42v-6zm14-8h12v6H56v-6zm14 0h12v6H70v-6zm0 16h12v6H70v-6zM28 32h12v6H28v-6zM14 16h12v6H14v-6zM0 24h12v6H0v-6zm0 8h12v6H0v-6zm14 0h12v6H14v-6zm14 8h12v6H28v-6zm-14 0h12v6H14v-6zm28 0h12v6H42v-6zm14-8h12v6H56v-6zm0-8h12v6H56v-6zm14 8h12v6H70v-6zm0 8h12v6H70v-6zM14 24h12v6H14v-6zm14-8h12v6H28v-6zM14 8h12v6H14V8zM0 8h12v6H0V8z' fill='%23805ad5' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+      }
+      /* 新增：健康医疗行业背景纹理 */
+      .health-pattern {
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230C8599' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-light text-dark min-h-screen flex flex-col overflow-x-hidden">
+  <!-- 背景装饰 -->
+  <div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-br from-primary/5 to-secondary/5 rounded-full transform translate-x-1/3 -translate-y-1/3 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-to-tr from-accent/5 to-primary/5 rounded-full transform -translate-x-1/3 translate-y-1/3 blur-3xl"></div>
+    <div class="absolute inset-0 bg-[url('https://picsum.photos/id/1/1920/1080')] bg-cover bg-fixed opacity-5"></div>
+  </div>
+
+  <!-- 顶部导航栏 -->
+  <header class="glass-effect border-b border-white/20 sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+          <i class="fa fa-pencil text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">微信公众号高级排版编辑器</h1>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <button id="saveBtn" class="flex items-center space-x-1 px-5 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-300 shadow-lg shadow-primary/20">
+          <i class="fa fa-save"></i>
+          <span>保存草稿</span>
+        </button>
+        <button id="copyBtn" class="flex items-center space-x-1 px-5 py-2.5 bg-accent text-white rounded-lg hover:bg-accent/90 transition-all duration-300 shadow-lg shadow-accent/20">
+          <i class="fa fa-copy"></i>
+          <span>一键复制</span>
+        </button>
+        <button id="exportBtn" class="flex items-center space-x-1 px-5 py-2.5 bg-gradient-to-r from-secondary to-primary text-white rounded-lg hover:opacity-90 transition-all duration-300 shadow-lg shadow-secondary/20">
+          <i class="fa fa-download"></i>
+          <span>导出文章</span>
+        </button>
+        <button id="themeToggle" class="p-2.5 rounded-full hover:bg-neutral-100 transition-all duration-300">
+          <i class="fa fa-moon-o text-neutral-700"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 container mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+    <!-- 左侧工具栏 -->
+    <div class="lg:w-72 space-y-6">
+      <!-- 排版风格选择 -->
+      <div class="bg-white rounded-2xl p-5 card-shadow hover-lift">
+        <h2 class="text-lg font-semibold mb-4 flex items-center">
+          <i class="fa fa-paint-brush text-primary mr-2"></i>排版风格
+        </h2>
+        <div class="space-y-3 max-h-[600px] overflow-y-auto pr-2" id="styleOptions">
+          <div class="style-option active" data-style="classic">
+            <h3 class="font-medium">经典商务</h3>
+            <p class="text-sm text-neutral-700">专业稳重的商务风格</p>
+          </div>
+          <div class="style-option" data-style="lifestyle">
+            <h3 class="font-medium">生活随笔</h3>
+            <p class="text-sm text-neutral-700">轻松自然的生活记录</p>
+          </div>
+          <!-- 行业排版风格 -->
+          <div class="style-option" data-style="automotive">
+            <h3 class="font-medium">汽车行业</h3>
+            <p class="text-sm text-neutral-700">动感专业的汽车风格</p>
+          </div>
+          <div class="style-option" data-style="education">
+            <h3 class="font-medium">教育行业</h3>
+            <p class="text-sm text-neutral-700">知识传递的教育风格</p>
+          </div>
+          <div class="style-option" data-style="public">
+            <h3 class="font-medium">民生行业</h3>
+            <p class="text-sm text-neutral-700">亲切实用的民生风格</p>
+          </div>
+          <div class="style-option" data-style="entertainment">
+            <h3 class="font-medium">娱乐行业</h3>
+            <p class="text-sm text-neutral-700">活泼吸睛的娱乐风格</p>
+          </div>
+          <div class="style-option" data-style="career">
+            <h3 class="font-medium">职场行业</h3>
+            <p class="text-sm text-neutral-700">专业进阶的职场风格</p>
+          </div>
+          <!-- 新增：健康医疗行业风格 -->
+          <div class="style-option" data-style="health">
+            <h3 class="font-medium">健康医疗</h3>
+            <p class="text-sm text-neutral-700">专业可信的医疗健康风格</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 字数统计 -->
+      <div class="bg-white rounded-2xl p-5 card-shadow hover-lift">
+        <h2 class="text-lg font-semibold mb-4 flex items-center">
+          <i class="fa fa-bar-chart text-primary mr-2"></i>文章数据
+        </h2>
+        <div class="space-y-4">
+          <div class="p-3 rounded-xl bg-neutral-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm text-neutral-700">字数统计</span>
+              <span id="wordCount" class="font-semibold text-primary">0</span>
+            </div>
+            <div class="w-full bg-white h-2 rounded-full overflow-hidden">
+              <div id="wordCountBar" class="h-full bg-primary rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-neutral-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm text-neutral-700">段落数量</span>
+              <span id="paragraphCount" class="font-semibold text-primary">0</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-neutral-100">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm text-neutral-700">标题数量</span>
+              <span id="headingCount" class="font-semibold text-primary">0</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-primary/5 border border-primary/20">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-primary">预计阅读时间</span>
+              <span id="readTime" class="font-semibold text-primary">0 分钟</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 排版提示 -->
+      <div class="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl p-5 border border-primary/10 hover-lift">
+        <h3 class="font-semibold text-primary mb-3 flex items-center">
+          <i class="fa fa-lightbulb-o mr-2"></i>排版小贴士
+        </h3>
+        <ul class="text-sm text-neutral-700 space-y-2.5">
+          <li class="flex items-start">
+            <i class="fa fa-check-circle text-accent mt-0.5 mr-2 text-xs"></i>
+            <span>使用**文本**标记重点内容，会自动应用风格化强调</span>
+          </li>
+          <li class="flex items-start">
+            <i class="fa fa-check-circle text-accent mt-0.5 mr-2 text-xs"></i>
+            <span>每个小标题下的内容建议控制在300字以内，提升阅读体验</span>
+          </li>
+          <li class="flex items-start">
+            <i class="fa fa-check-circle text-accent mt-0.5 mr-2 text-xs"></i>
+            <span>使用>符号创建的摘要区块会根据所选风格自动应用特色样式</span>
+          </li>
+          <!-- 新增：健康医疗行业特别提示 -->
+          <li id="healthTip" class="flex items-start hidden">
+            <i class="fa fa-heartbeat text-health mt-0.5 mr-2 text-xs"></i>
+            <span>健康医疗内容中，使用【注意】开头可创建警示区块，【建议】开头可创建建议区块</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    <!-- 中间编辑区 -->
+    <div class="lg:flex-1 space-y-6">
+      <!-- Markdown工具栏 -->
+      <div class="bg-white rounded-2xl p-3 card-shadow">
+        <div class="flex flex-wrap gap-1">
+          <button class="toolbar-btn" title="加粗 (Ctrl+B)" data-command="bold">
+            <i class="fa fa-bold"></i>
+          </button>
+          <button class="toolbar-btn" title="斜体 (Ctrl+I)" data-command="italic">
+            <i class="fa fa-italic"></i>
+          </button>
+          <button class="toolbar-btn" title="标题" data-command="heading">
+            <i class="fa fa-header"></i>
+          </button>
+          <button class="toolbar-btn" title="无序列表" data-command="list">
+            <i class="fa fa-list-ul"></i>
+          </button>
+          <button class="toolbar-btn" title="有序列表" data-command="ordered-list">
+            <i class="fa fa-list-ol"></i>
+          </button>
+          <button class="toolbar-btn" title="链接 (Ctrl+L)" data-command="link">
+            <i class="fa fa-link"></i>
+          </button>
+          <button class="toolbar-btn" title="图片" data-command="image">
+            <i class="fa fa-image"></i>
+          </button>
+          <button class="toolbar-btn" title="引用" data-command="quote">
+            <i class="fa fa-quote-right"></i>
+          </button>
+          <button class="toolbar-btn" title="代码" data-command="code">
+            <i class="fa fa-code"></i>
+          </button>
+          <button class="toolbar-btn" title="摘要" data-command="summary">
+            <i class="fa fa-file-text-o"></i>
+          </button>
+          <!-- 新增：健康医疗专用按钮 -->
+          <button class="toolbar-btn" title="健康警示" data-command="health-warning">
+            <i class="fa fa-exclamation-triangle text-health"></i>
+          </button>
+          <button class="toolbar-btn" title="健康建议" data-command="health-suggestion">
+            <i class="fa fa-stethoscope text-health"></i>
+          </button>
+          <div class="h-6 border-r border-neutral-200 mx-1"></div>
+          <button class="toolbar-btn" title="清空" id="clearBtn">
+            <i class="fa fa-trash-o"></i>
+          </button>
+          <button class="toolbar-btn" title="示例" id="exampleBtn">
+            <i class="fa fa-file-text"></i>
+          </button>
+        </div>
+      </div>
+      
+      <!-- 编辑和预览区域 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Markdown输入区 -->
+        <div class="flex flex-col h-full">
+          <label for="markdownInput" class="text-sm font-medium mb-2.5 text-neutral-700 flex items-center">
+            <i class="fa fa-markdown mr-1.5 text-primary"></i> Markdown输入区
+          </label>
+          <textarea 
+            id="markdownInput" 
+            class="flex-1 w-full p-5 bg-white rounded-2xl card-shadow focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none border border-neutral-200 transition-all duration-300"
+            placeholder="在这里输入Markdown格式的文章内容...&#10;&#10;例如：&#10;# 标题&#10;&#10;> 这是摘要内容&#10;&#10;## 小标题&#10;&#10;**重点内容**会自动突出显示...&#10;&#10;普通段落内容..."
+          ></textarea>
+        </div>
+        
+        <!-- 预览区 -->
+        <div class="flex flex-col h-full">
+          <label class="text-sm font-medium mb-2.5 text-neutral-700 flex items-center">
+            <i class="fa fa-eye mr-1.5 text-primary"></i> 实时预览 (微信公众号风格)
+          </label>
+          <div class="flex-1 w-full overflow-y-auto p-6 bg-white rounded-2xl card-shadow border border-neutral-200" id="previewContainer">
+            <div id="previewContent" class="max-w-none mx-auto markdown-preview style-classic">
+              <div class="text-center py-20 text-neutral-700">
+                <i class="fa fa-file-text-o text-6xl mb-5 opacity-20 text-primary/30"></i>
+                <p class="text-lg">输入内容将在这里实时预览</p>
+                <p class="text-sm text-neutral-500 mt-2">**重点内容**会自动应用风格化强调</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white/80 backdrop-blur-sm border-t border-neutral-200 py-5 mt-8">
+    <div class="container mx-auto px-4 text-center text-sm text-neutral-500">
+      <p>微信公众号高级排版编辑器 &copy; 2023 | 为专业内容创作者打造</p>
+    </div>
+  </footer>
+
+  <!-- 通知提示 -->
+  <div id="notification" class="fixed bottom-8 right-8 px-6 py-3.5 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-500 z-50 flex items-center space-x-3 max-w-xs">
+    <div id="notificationIcon" class="w-6 h-6 rounded-full flex items-center justify-center bg-white/20">
+      <i class="fa fa-check text-white"></i>
+    </div>
+    <span id="notificationText" class="text-white font-medium"></span>
+  </div>
+
+  <!-- 用于复制的隐藏元素 -->
+  <div id="copyTempElement" class="hidden"></div>
+
+  <script>
+    // DOM元素
+    const markdownInput = document.getElementById('markdownInput');
+    const previewContent = document.getElementById('previewContent');
+    const styleOptions = document.querySelectorAll('.style-option');
+    const wordCountEl = document.getElementById('wordCount');
+    const wordCountBar = document.getElementById('wordCountBar');
+    const paragraphCountEl = document.getElementById('paragraphCount');
+    const headingCountEl = document.getElementById('headingCount');
+    const readTimeEl = document.getElementById('readTime');
+    const saveBtn = document.getElementById('saveBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exampleBtn = document.getElementById('exampleBtn');
+    const notification = document.getElementById('notification');
+    const notificationIcon = document.getElementById('notificationIcon');
+    const notificationText = document.getElementById('notificationText');
+    const toolbarButtons = document.querySelectorAll('[data-command]');
+    const copyTempElement = document.getElementById('copyTempElement');
+    const healthTip = document.getElementById('healthTip'); // 新增：健康提示元素
+    
+    // 当前样式
+    let currentStyle = 'classic';
+    
+    // 示例Markdown内容 - 新增健康医疗示例
+    const exampleMarkdown = {
+      default: `# 如何打造高阅读量的微信公众号文章
+
+> 本文将分享专业内容创作者常用的排版技巧和运营策略，帮助你提升公众号文章的打开率和阅读完成率。适用于各类公众号运营者参考学习。
+
+## 1. 标题设计的黄金法则
+
+一个优质标题需要同时具备以下三个要素：
+
+- **吸引力**：使用数字、疑问或悬念引发好奇心
+- **相关性**：明确告知读者文章主题和价值
+- **简洁性**：控制在18字以内，确保移动端完整显示
+
+**反面案例**："关于提升公众号阅读量的一些想法"  
+**正面案例**："3个技巧，让你的公众号阅读量翻倍"
+
+## 2. 内容结构的科学布局
+
+研究表明，公众号读者的平均注意力集中时间仅为8秒，合理的内容结构至关重要：
+
+1. 开篇300字内必须明确文章核心价值
+2. 每200-300字设置一个小标题，建立阅读节奏
+3. 重要观点使用**粗体**或摘要块突出显示
+4. 结尾设置明确的互动引导（评论/分享/关注）
+
+## 3. 排版细节的专业处理
+
+专业排版与普通排版的差距体现在细节上：
+
+- 段落长度控制在2-3行，避免视觉疲劳
+- 图文比例保持1:3，图片宽度建议90%
+- 重点内容使用**摘要块（>符号）** 突出
+- 适当使用空行分隔不同内容模块
+
+## 总结
+
+公众号运营是内容质量与排版设计的结合，**优质内容需要专业排版来展现其价值**。持续测试不同的排版风格，找到最适合自己受众的呈现方式，是提升阅读体验的关键。
+
+欢迎在评论区分享你的排版心得！`,
+      health: `# 季节性流感预防指南：专家建议与实用技巧
+
+> 随着气温变化，季节性流感进入高发期。本文汇集了传染病专家的建议，为您提供科学、实用的流感预防知识，帮助您和家人平安度过流感季节。
+
+## 一、流感与普通感冒的区别
+
+很多人容易混淆流感和普通感冒，其实它们有明显区别：
+
+- **流感**：症状更严重，常表现为突然高热（38.5℃以上）、全身酸痛、乏力
+- **普通感冒**：以鼻塞、流涕、咽喉不适等上呼吸道症状为主，全身症状较轻
+- **恢复时间**：流感通常需要1-2周恢复，普通感冒一般3-5天
+
+**注意**：老人、儿童、孕妇及慢性病患者感染流感后更容易出现严重并发症，需特别注意预防。
+
+## 二、科学有效的预防措施
+
+### 1. 疫苗接种
+
+【建议】每年秋季接种流感疫苗是最有效的预防手段，尤其推荐以下人群：
+- 60岁以上老年人
+- 5岁以下儿童
+- 孕妇
+- 慢性病患者
+- 医护人员等重点人群
+
+疫苗接种后约2周产生抗体，保护期为6-8个月。
+
+### 2. 日常防护措施
+
+- 勤洗手，使用肥皂或洗手液并用流动水冲洗至少20秒
+- 避免用手触摸眼睛、口鼻
+- 尽量减少前往人群密集场所，必要时佩戴口罩
+- 保持室内通风，每天至少开窗通风2-3次，每次30分钟以上
+
+【注意】出现流感症状后应及时就医，并在家休息，避免传染给他人。
+
+## 三、家庭护理与治疗原则
+
+如果不幸感染流感，科学的家庭护理至关重要：
+
+1. 保证充足休息，多饮温开水
+2. 清淡饮食，补充维生素C
+3. 高热时可使用退烧药缓解症状
+4. 抗病毒药物需在医生指导下使用，最好在发病48小时内服用
+
+【建议】如出现持续高热超过3天、呼吸困难、剧烈咳嗽等症状，应立即就医。
+
+## 结语
+
+预防流感需要个人、家庭和社会共同努力。通过科学的预防措施和健康的生活方式，我们可以有效降低感染风险，保护自己和家人的健康。
+
+如果您有其他预防流感的好方法，欢迎在评论区分享！`
+    };
+    
+    // 初始化
+    function init() {
+      // 尝试从本地存储加载内容
+      const savedContent = localStorage.getItem('wechatEditorContent');
+      if (savedContent) {
+        markdownInput.value = savedContent;
+        updatePreview();
+      }
+      
+      // 设置示例内容按钮 - 根据当前风格显示不同示例
+      exampleBtn.addEventListener('click', () => {
+        const content = exampleMarkdown[currentStyle] || exampleMarkdown.default;
+        markdownInput.value = content;
+        updatePreview();
+        showNotification(`已加载${currentStyle === 'health' ? '健康医疗' : '专业'}示例内容`, 'success');
+      });
+      
+      // 清空按钮
+      clearBtn.addEventListener('click', () => {
+        if (confirm('确定要清空当前内容吗？此操作不可恢复。')) {
+          markdownInput.value = '';
+          updatePreview();
+          showNotification('内容已清空', 'info');
+        }
+      });
+      
+      // 保存按钮
+      saveBtn.addEventListener('click', () => {
+        localStorage.setItem('wechatEditorContent', markdownInput.value);
+        showNotification('内容已保存至本地', 'success');
+      });
+      
+      // 复制按钮 - 优化版
+      copyBtn.addEventListener('click', async () => {
+        try {
+          // 检查是否有内容可复制
+          if (!previewContent.innerHTML.trim()) {
+            showNotification('没有可复制的内容，请先输入内容', 'error');
+            return;
+          }
+          
+          // 显示复制中状态
+          copyBtn.disabled = true;
+          copyBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>复制中...</span>';
+          
+          // 1. 创建一个完整的预览内容副本
+          const tempContainer = document.createElement('div');
+          // 复制预览区域的完整HTML结构
+          tempContainer.innerHTML = previewContent.outerHTML;
+          
+          // 2. 清理内容以便适应微信公众号编辑器
+          cleanupForWechat(tempContainer);
+          
+          // 3. 提取处理后的HTML和纯文本
+          const htmlContent = tempContainer.innerHTML;
+          const textContent = tempContainer.textContent;
+          
+          // 4. 检查剪贴板权限并尝试复制
+          let copySuccess = false;
+          
+          // 尝试使用Clipboard API复制富文本
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              const blobHtml = new Blob([htmlContent], { type: 'text/html' });
+              const blobText = new Blob([textContent], { type: 'text/plain' });
+              
+              await navigator.clipboard.write([
+                new ClipboardItem({
+                  'text/html': blobHtml,
+                  'text/plain': blobText
+                })
+              ]);
+              copySuccess = true;
+            } catch (err) {
+              console.warn('Clipboard API 复制HTML失败:', err);
+            }
+          }
+          
+          // 如果富文本复制失败，尝试使用execCommand方法
+          if (!copySuccess) {
+            try {
+              // 使用隐藏元素进行复制
+              copyTempElement.innerHTML = htmlContent;
+              copyTempElement.style.display = 'block';
+              
+              const range = document.createRange();
+              range.selectNodeContents(copyTempElement);
+              
+              const selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              
+              copySuccess = document.execCommand('copy');
+              
+              // 清理
+              selection.removeAllRanges();
+              copyTempElement.innerHTML = '';
+              copyTempElement.style.display = 'none';
+            } catch (err) {
+              console.warn('execCommand复制失败:', err);
+            }
+          }
+          
+          // 如果仍失败，尝试复制纯文本作为最后的备选方案
+          if (!copySuccess) {
+            try {
+              const textArea = document.createElement('textarea');
+              textArea.value = textContent;
+              document.body.appendChild(textArea);
+              textArea.select();
+              copySuccess = document.execCommand('copy');
+              document.body.removeChild(textArea);
+            } catch (err) {
+              console.warn('文本复制失败:', err);
+            }
+          }
+          
+          // 5. 显示结果
+          if (copySuccess) {
+            showNotification('内容已复制到剪贴板，可直接粘贴到微信公众号', 'success');
+          } else {
+            throw new Error('所有复制方法均失败');
+          }
+          
+        } catch (err) {
+          console.error('复制失败:', err);
+          showNotification('复制失败，请手动复制内容', 'error');
+          
+          if (err.name === 'NotAllowedError') {
+            setTimeout(() => {
+              showNotification('请授予剪贴板权限后重试', 'info');
+            }, 3000);
+          }
+        } finally {
+          // 恢复按钮状态
+          copyBtn.disabled = false;
+          copyBtn.innerHTML = '<i class="fa fa-copy"></i><span>一键复制</span>';
+        }
+      });
+      
+      // 导出按钮
+      exportBtn.addEventListener('click', () => {
+        const htmlContent = previewContent.innerHTML;
+        const blob = new Blob(['<div style="max-width: 677px; margin: 0 auto; padding: 20px;">' + htmlContent + '</div>'], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '公众号文章.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        showNotification('文章已成功导出', 'success');
+      });
+      
+      // 监听输入变化
+      markdownInput.addEventListener('input', debounce(updatePreview, 300));
+      
+      // 样式切换 - 新增健康医疗风格切换逻辑
+      styleOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          // 移除所有active类
+          styleOptions.forEach(opt => opt.classList.remove('active'));
+          // 给当前点击的添加active类
+          option.classList.add('active');
+          // 更新当前样式
+          currentStyle = option.dataset.style;
+          
+          // 显示/隐藏健康医疗专用提示
+          if (currentStyle === 'health') {
+            healthTip.classList.remove('hidden');
+          } else {
+            healthTip.classList.add('hidden');
+          }
+          
+          // 强制更新预览样式
+          updatePreview();
+          showNotification(`已切换到${option.querySelector('h3').textContent}风格`, 'info');
+        });
+      });
+      
+      // 工具栏按钮事件 - 新增健康医疗专用按钮处理
+      toolbarButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const command = button.dataset.command;
+          applyMarkdownCommand(command);
+        });
+      });
+
+      // 快捷键支持
+      document.addEventListener('keydown', (e) => {
+        // Ctrl+B 加粗
+        if (e.ctrlKey && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          applyMarkdownCommand('bold');
+        }
+        // Ctrl+I 斜体
+        if (e.ctrlKey && e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          applyMarkdownCommand('italic');
+        }
+        // Ctrl+L 链接
+        if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+          e.preventDefault();
+          applyMarkdownCommand('link');
+        }
+      });
+    }
+    
+    // 检查剪贴板权限
+    async function checkClipboardPermission() {
+      try {
+        // 检查是否支持权限API
+        if (!navigator.permissions) return true;
+        
+        const permission = await navigator.permissions.query({ name: 'clipboard-write' });
+        return permission.state === 'granted' || permission.state === 'prompt';
+      } catch (err) {
+        console.warn('无法检查剪贴板权限:', err);
+        return true; // 假设有权限
+      }
+    }
+    
+    // 清理内容以便适应微信公众号编辑器 - 优化版
+    function cleanupForWechat(element) {
+      // 保留所有对排版有影响的类名
+      const preserveClasses = [
+        'summary-block', 'heading-style', 'highlight-text',
+        'health-warning', 'health-suggestion', 'health-prevention', 'health-care',
+        'car-feature-title', 'car-highlight', 'knowledge-point', 'key-concept',
+        'public-service', 'entertainment-highlight', 'career-tip'
+      ];
+      
+      // 递归处理所有元素
+      function processElement(el) {
+        // 处理类名
+        if (el.className) {
+          const classes = el.className.split(' ').filter(cls => 
+            preserveClasses.some(preserved => cls.includes(preserved))
+          );
+          el.className = classes.join(' ');
+        }
+        
+        // 确保链接在微信中正常工作
+        if (el.tagName === 'A') {
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+        
+        // 处理图片
+        if (el.tagName === 'IMG' && !el.style.maxWidth) {
+          el.style.maxWidth = '100%';
+          el.style.height = 'auto';
+        }
+        
+        // 递归处理子元素
+        for (let child of el.children) {
+          processElement(child);
+        }
+      }
+      
+      processElement(element);
+      return element;
+    }
+    
+    // 防抖函数
+    function debounce(func, wait) {
+      let timeout;
+      return function() {
+        const context = this;
+        const args = arguments;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(context, args), wait);
+      };
+    }
+    
+    // 应用Markdown命令 - 新增健康医疗专用命令
+    function applyMarkdownCommand(command) {
+      const textarea = markdownInput;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const selectedText = textarea.value.substring(start, end);
+      
+      let prefix = '';
+      let suffix = '';
+      let cursorOffset = 0;
+      
+      switch(command) {
+        case 'bold':
+          prefix = '**';
+          suffix = '**';
+          cursorOffset = 2;
+          break;
+        case 'italic':
+          prefix = '*';
+          suffix = '*';
+          cursorOffset = 1;
+          break;
+        case 'heading':
+          prefix = '# ';
+          suffix = '';
+          cursorOffset = 2;
+          break;
+        case 'list':
+          prefix = '- ';
+          suffix = '';
+          cursorOffset = 2;
+          break;
+        case 'ordered-list':
+          prefix = '1. ';
+          suffix = '';
+          cursorOffset = 3;
+          break;
+        case 'link':
+          prefix = '[';
+          suffix = '](url)';
+          cursorOffset = selectedText ? 0 : 1;
+          break;
+        case 'image':
+          prefix = '![';
+          suffix = '](image_url)';
+          cursorOffset = selectedText ? 0 : 2;
+          break;
+        case 'quote':
+          prefix = '> ';
+          suffix = '';
+          cursorOffset = 2;
+          break;
+        case 'code':
+          prefix = '`';
+          suffix = '`';
+          cursorOffset = 1;
+          break;
+        case 'summary':
+          prefix = '> ';
+          suffix = '';
+          cursorOffset = 2;
+          break;
+        // 新增：健康医疗专用命令
+        case 'health-warning':
+          prefix = '【注意】';
+          suffix = '';
+          cursorOffset = 4;
+          break;
+        case 'health-suggestion':
+          prefix = '【建议】';
+          suffix = '';
+          cursorOffset = 4;
+          break;
+      }
+      
+      // 插入Markdown标记
+      const newText = 
+        textarea.value.substring(0, start) +
+        prefix +
+        selectedText +
+        suffix +
+        textarea.value.substring(end);
+      
+      textarea.value = newText;
+      
+      // 设置光标位置
+      const newCursorPos = selectedText 
+        ? end + prefix.length + suffix.length 
+        : start + prefix.length + cursorOffset;
+      
+      textarea.focus();
+      textarea.setSelectionRange(newCursorPos, newCursorPos);
+      
+      // 更新预览
+      updatePreview();
+    }
+    
+    // 更新预览 - 新增健康医疗风格处理
+    function updatePreview() {
+      try {
+        const markdown = markdownInput.value || '';
+        let html = '';
+        
+        // 处理空内容情况
+        if (!markdown.trim()) {
+          html = `
+            <div class="text-center py-20 text-neutral-700">
+              <i class="fa fa-file-text-o text-6xl mb-5 opacity-20 text-primary/30"></i>
+              <p class="text-lg">输入内容将在这里实时预览</p>
+              <p class="text-sm text-neutral-500 mt-2">**重点内容**会自动应用风格化强调</p>
+            </div>
+          `;
+        } else {
+          // 安全解析Markdown
+          const sanitizedMarkdown = markdown
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/&/g, '&amp;');
+            
+          html = marked.parse(sanitizedMarkdown);
+          
+          // 处理HTML转义问题
+          html = html
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&');
+        }
+        
+        // 移除所有风格类，再添加当前风格类
+        previewContent.className = previewContent.className
+          .split(' ')
+          .filter(cls => !cls.startsWith('style-'))
+          .join(' ');
+        previewContent.classList.add(`style-${currentStyle}`);
+        
+        // 处理特殊元素样式 - 增加对加粗文本的处理
+        html = html.replace(/<blockquote>/g, '<blockquote class="summary-block">');
+        html = html.replace(/<h([1-6])>/g, '<h$1 class="heading-style">');
+        html = html.replace(/<a /g, '<a class="link-style" ');
+        html = html.replace(/<li>/g, '<li class="list-item">');
+        html = html.replace(/<strong>/g, '<strong class="highlight-text">');
+        
+        // 为特定行业添加特色模块样式
+        if (currentStyle === 'automotive') {
+          // 为汽车行业添加车型亮点区块
+          html = html.replace(/<h3>(.*?)车型亮点(.*?)<\/h3>/gi, 
+            '<h3 class="car-feature-title">$1车型亮点$2</h3>');
+          html = html.replace(/<p>(.*?)[性能|动力|设计|配置](.*?)<\/p>/gi, 
+            '<p class="car-highlight">$1$2</p>');
+        } else if (currentStyle === 'education') {
+          // 为教育行业添加知识点区块
+          html = html.replace(/<h3>(.*?)知识点(.*?)<\/h3>/gi, 
+            '<h3 class="knowledge-point">$1知识点$2</h3>');
+          html = html.replace(/<p>(.*?)重点掌握(.*?)<\/p>/gi, 
+            '<p class="key-concept">$1重点掌握$2</p>');
+        } else if (currentStyle === 'public') {
+          // 为民生行业添加便民信息区块
+          html = html.replace(/<h3>(.*?)便民信息(.*?)<\/h3>/gi, 
+            '<h3 class="public-service">$1便民信息$2</h3>');
+        } else if (currentStyle === 'entertainment') {
+          // 为娱乐行业添加明星/影视信息区块
+          html = html.replace(/<h3>(.*?)精彩看点(.*?)<\/h3>/gi, 
+            '<h3 class="entertainment-highlight">$1精彩看点$2</h3>');
+        } else if (currentStyle === 'career') {
+          // 为职场行业添加职业建议区块
+          html = html.replace(/<h3>(.*?)职场建议(.*?)<\/h3>/gi, 
+            '<h3 class="career-tip">$1职场建议$2</h3>');
+        } else if (currentStyle === 'health') {
+          // 新增：健康医疗行业特色处理
+          // 健康警示区块
+          html = html.replace(/<p>【注意】(.*?)<\/p>/gi, 
+            '<p class="health-warning">$1</p>');
+          // 健康建议区块
+          html = html.replace(/<p>【建议】(.*?)<\/p>/gi, 
+            '<p class="health-suggestion">$1</p>');
+          // 健康主题标题
+          html = html.replace(/<h3>(.*?)预防措施(.*?)<\/h3>/gi, 
+            '<h3 class="health-prevention">$1预防措施$2</h3>');
+          html = html.replace(/<h3>(.*?)护理指南(.*?)<\/h3>/gi, 
+            '<h3 class="health-care">$1护理指南$2</h3>');
+        }
+        
+        previewContent.innerHTML = html;
+        
+        // 更新统计信息
+        updateStatistics(markdown);
+      } catch (error) {
+        console.error('预览解析错误:', error);
+        previewContent.innerHTML = `
+          <div class="p-6 bg-red-50 border border-red-100 rounded-xl my-4">
+            <div class="flex items-start">
+              <i class="fa fa-exclamation-circle text-red-500 mt-0.5 mr-3 text-lg"></i>
+              <div>
+                <h3 class="font-medium text-red-800">解析格式出现问题</h3>
+                <p class="text-sm text-red-700 mt-1">请检查Markdown格式，特别是特殊符号和嵌套语法</p>
+                <p class="text-xs text-red-600 mt-2">错误提示: ${error.message.substring(0, 50)}...</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+    
+    // 更新统计信息
+    function updateStatistics(markdown) {
+      if (!markdown.trim()) {
+        wordCountEl.textContent = '0';
+        wordCountBar.style.width = '0%';
+        paragraphCountEl.textContent = '0';
+        headingCountEl.textContent = '0';
+        readTimeEl.textContent = '0 分钟';
+        return;
+      }
+      
+      // 字数统计
+      const textWithoutMarkdown = markdown.replace(/[#*_`>[\]]/g, '').trim();
+      const wordCount = textWithoutMarkdown.length;
+      wordCountEl.textContent = wordCount;
+      
+      // 字数进度条
+      const wordPercentage = Math.min(100, (wordCount / 3000) * 100);
+      wordCountBar.style.width = `${wordPercentage}%`;
+      
+      // 段落数量
+      const paragraphs = markdown.split('\n\n').filter(p => p.trim().length > 0);
+      paragraphCountEl.textContent = paragraphs.length;
+      
+      // 标题数量
+      const headings = markdown.match(/#+\s/g) || [];
+      headingCountEl.textContent = headings.length;
+      
+      // 预计阅读时间
+      const readTime = Math.max(1, Math.floor(wordCount / 300));
+      readTimeEl.textContent = `${readTime} 分钟`;
+    }
+    
+    // 显示通知
+    function showNotification(message, type = 'info') {
+      notificationText.textContent = message;
+      
+      // 设置通知类型样式
+      if (type === 'success') {
+        notification.className = 'fixed bottom-8 right-8 px-6 py-3.5 rounded-xl shadow-xl transform translate-y-0 opacity-100 transition-all duration-500 z-50 flex items-center space-x-3 max-w-xs bg-green-500';
+        notificationIcon.className = 'w-6 h-6 rounded-full flex items-center justify-center bg-white/20';
+        notificationIcon.innerHTML = '<i class="fa fa-check text-white"></i>';
+      } else if (type === 'error') {
+        notification.className = 'fixed bottom-8 right-8 px-6 py-3.5 rounded-xl shadow-xl transform translate-y-0 opacity-100 transition-all duration-500 z-50 flex items-center space-x-3 max-w-xs bg-red-500';
+        notificationIcon.className = 'w-6 h-6 rounded-full flex items-center justify-center bg-white/20';
+        notificationIcon.innerHTML = '<i class="fa fa-exclamation-circle text-white"></i>';
+      } else {
+        notification.className = 'fixed bottom-8 right-8 px-6 py-3.5 rounded-xl shadow-xl transform translate-y-0 opacity-100 transition-all duration-500 z-50 flex items-center space-x-3 max-w-xs bg-primary';
+        notificationIcon.className = 'w-6 h-6 rounded-full flex items-center justify-center bg-white/20';
+        notificationIcon.innerHTML = '<i class="fa fa-info-circle text-white"></i>';
+      }
+      
+      // 3秒后隐藏通知
+      setTimeout(() => {
+        notification.className = 'fixed bottom-8 right-8 px-6 py-3.5 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-500 z-50 flex items-center space-x-3 max-w-xs';
+      }, 3000);
+    }
+    
+    // 自定义样式 - 新增健康医疗行业风格
+    const style = document.createElement('style');
+    style.textContent = `
+      /* 通用预览样式 */
+      .markdown-preview {
+        line-height: 1.85;
+        font-size: 16px;
+        color: #1F2937;
+        max-width: 677px;
+        margin: 0 auto;
+        padding: 20px 0;
+      }
+      
+      .markdown-preview p {
+        margin-bottom: 1.5em;
+        word-break: break-word;
+      }
+      
+      .markdown-preview img {
+        max-width: 100%;
+        height: auto;
+        margin: 2em auto;
+        display: block;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+      
+      .markdown-preview ul, 
+      .markdown-preview ol {
+        margin-bottom: 1.5em;
+        padding-left: 1.8em;
+      }
+      
+      .markdown-preview .list-item {
+        margin-bottom: 0.8em;
+        position: relative;
+      }
+      
+      .markdown-preview code {
+        padding: 0.2em 0.4em;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.9em;
+      }
+      
+      .markdown-preview pre {
+        padding: 1.2em;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 1.8em 0;
+        font-size: 0.9em;
+      }
+      
+      .markdown-preview pre code {
+        padding: 0;
+        background: none;
+      }
+      
+      .markdown-preview .link-style {
+        text-decoration: none;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+      
+      /* 强调文本样式 - 在每种风格中都有独特表现 */
+      .markdown-preview .highlight-text {
+        font-weight: 600;
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+      
+      /* 1. 经典商务风格 */
+      .style-classic {
+        font-family: "Inter", sans-serif;
+      }
+      
+      .style-classic .summary-block {
+        border-left: 3px solid #165DFF;
+        padding: 1.2em 1.5em;
+        margin: 2em 0;
+        background-color: #F0F7FF;
+        border-radius: 0 6px 6px 0;
+        font-size: 15px;
+        color: #1D4ED8;
+      }
+      
+      .style-classic .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1em;
+        color: #1E293B;
+        font-weight: 600;
+      }
+      
+      .style-classic h1 {
+        font-size: 26px;
+        border-bottom: 1px solid #E2E8F0;
+        padding-bottom: 0.8em;
+        margin-top: 0;
+        margin-bottom: 1.5em;
+        text-align: center;
+      }
+      
+      .style-classic h2 {
+        font-size: 20px;
+        color: #165DFF;
+        padding-bottom: 0.3em;
+        border-bottom: 1px solid #E0E7FF;
+      }
+      
+      .style-classic .link-style {
+        color: #165DFF;
+      }
+      
+      .style-classic .link-style:after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 1px;
+        bottom: -1px;
+        left: 0;
+        background-color: #165DFF;
+        transition: width 0.3s ease;
+      }
+      
+      .style-classic .link-style:hover:after {
+        width: 100%;
+      }
+      
+      .style-classic ul .list-item:before {
+        content: '•';
+        color: #165DFF;
+        font-weight: bold;
+        position: absolute;
+        left: -1.2em;
+      }
+      
+      .style-classic code {
+        background-color: #F0F7FF;
+        color: #1D4ED8;
+      }
+      
+      .style-classic pre {
+        background-color: #F0F7FF;
+        border-left: 3px solid #165DFF;
+      }
+      
+      .style-classic .highlight-text {
+        color: #165DFF;
+        background-color: rgba(22, 93, 255, 0.1);
+      }
+      
+      .style-classic .section-divider {
+        background: linear-gradient(to right, transparent, #165DFF, transparent);
+      }
+      
+      /* 2. 生活随笔风格 */
+      .style-lifestyle {
+        font-family: "ZCOOL XiaoWei", serif;
+        font-size: 17px;
+        line-height: 1.9;
+      }
+      
+      .style-lifestyle .summary-block {
+        padding: 1.5em;
+        margin: 2em 0;
+        background-color: #FFF5F5;
+        color: #C53030;
+        border-radius: 8px;
+        font-style: italic;
+        position: relative;
+      }
+      
+      .style-lifestyle .summary-block:before {
+        content: '"';
+        font-size: 60px;
+        color: rgba(255, 86, 48, 0.1);
+        position: absolute;
+        top: -10px;
+        left: 10px;
+        font-family: Georgia, serif;
+      }
+      
+      .style-lifestyle .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        color: #9B2226;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .style-lifestyle h1 {
+        font-size: 28px;
+        margin: 0 0 1.8em 0;
+        position: relative;
+        display: inline-block;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      
+      .style-lifestyle h1:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 10%;
+        width: 80%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #FF5630, transparent);
+      }
+      
+      .style-lifestyle h2 {
+        font-size: 20px;
+        color: #C53030;
+        position: relative;
+        padding-left: 0.5em;
+      }
+      
+      .style-lifestyle h2:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 1em;
+        background-color: #FF5630;
+        border-radius: 2px;
+      }
+      
+      .style-lifestyle .link-style {
+        color: #C53030;
+        text-decoration: underline;
+        text-decoration-style: dotted;
+      }
+      
+      .style-lifestyle .link-style:hover {
+        text-decoration-style: solid;
+      }
+      
+      .style-lifestyle ul .list-item:before {
+        content: '•';
+        color: #FF5630;
+        position: absolute;
+        left: -1.2em;
+      }
+      
+      .style-lifestyle code {
+        background-color: #FFF5F5;
+        color: #C53030;
+      }
+      
+      .style-lifestyle pre {
+        background-color: #FFF5F5;
+        border: 1px solid #FFEBEB;
+        border-radius: 6px;
+      }
+      
+      .style-lifestyle .highlight-text {
+        color: #C53030;
+        font-weight: 600;
+      }
+      
+      .style-lifestyle .section-divider {
+        background: linear-gradient(to right, transparent, #FFE0E0, #FF5630, #FFE0E0, transparent);
+      }
+      
+      .style-lifestyle img {
+        border-radius: 4px;
+        box-shadow: 0 6px 18px rgba(255, 86, 48, 0.08);
+      }
+      
+      /* 汽车行业风格 - 增强版 */
+      .style-automotive {
+        font-family: "Inter", sans-serif;
+        background-color: #FCFCFC;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      
+      .style-automotive .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background-color: #FEF2F2;
+        color: #9B2226;
+        border-radius: 8px;
+        border-left: 4px solid #E53E3E;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .style-automotive .summary-block:before {
+        content: '🚗';
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        font-size: 40px;
+        opacity: 0.1;
+      }
+      
+      .style-automotive .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 700;
+        text-align: center;
+      }
+      
+      .style-automotive h1 {
+        font-size: 28px;
+        color: #9B2226;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        position: relative;
+        padding-bottom: 15px;
+      }
+      
+      .style-automotive h1:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 20%;
+        width: 60%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #E53E3E, transparent);
+      }
+      
+      .style-automotive h2 {
+        font-size: 20px;
+        color: #E53E3E;
+        position: relative;
+        display: inline-block;
+        padding: 0.3em 1.2em;
+        background: linear-gradient(90deg, transparent 0%, rgba(229, 62, 62, 0.1) 50%, transparent 100%);
+        margin-bottom: 1.2em;
+      }
+      
+      /* 汽车行业特色元素 */
+      .style-automotive .car-feature-title {
+        font-size: 18px;
+        color: #9B2226;
+        background-color: #FEF2F2;
+        padding: 8px 15px;
+        border-radius: 6px;
+        margin: 2em 0 1em;
+        display: inline-block;
+      }
+      
+      .style-automotive .car-highlight {
+        background-color: rgba(229, 62, 62, 0.05);
+        border-left: 2px solid #E53E3E;
+        padding: 10px 15px;
+        margin: 1.5em 0;
+        border-radius: 0 4px 4px 0;
+      }
+      
+      .style-automotive .link-style {
+        color: #E53E3E;
+        font-weight: 500;
+        position: relative;
+      }
+      
+      .style-automotive .link-style:after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 1px;
+        bottom: -1px;
+        left: 0;
+        background-color: #E53E3E;
+        transform: scaleX(0);
+        transform-origin: bottom right;
+        transition: transform 0.3s ease-out;
+      }
+      
+      .style-automotive .link-style:hover:after {
+        transform: scaleX(1);
+        transform-origin: bottom left;
+      }
+      
+      .style-automotive ul .list-item:before {
+        content: '➤';
+        color: #E53E3E;
+        position: absolute;
+        left: -1.2em;
+        transform: rotate(0deg);
+        transition: transform 0.3s ease;
+      }
+      
+      .style-automotive ul .list-item:hover:before {
+        transform: rotate(9deg);
+      }
+      
+      .style-automotive code {
+        background-color: #FEF2F2;
+        color: #9B2226;
+      }
+      
+      .style-automotive pre {
+        background-color: #FEF2F2;
+        border-left: 3px solid #E53E3E;
+        border-radius: 6px;
+      }
+      
+      .style-automotive .highlight-text {
+        color: #9B2226;
+        background-color: rgba(229, 62, 62, 0.1);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      
+      .style-automotive .section-divider {
+        height: 3px;
+        background: linear-gradient(to right, transparent, #E53E3E, transparent);
+        margin: 2em 0;
+      }
+      
+      .style-automotive img {
+        border: 2px solid #FEE2E2;
+        box-shadow: 0 8px 24px rgba(229, 62, 62, 0.1);
+        transition: transform 0.3s ease;
+      }
+      
+      .style-automotive img:hover {
+        transform: scale(1.02);
+      }
+      
+      /* 教育行业风格 - 增强版 */
+      .style-education {
+        font-family: "Noto Serif SC", serif;
+        background-color: #FCFCFD;
+        border-radius: 12px;
+        padding: 20px;
+        paper-texture: true;
+      }
+      
+      .style-education .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background-color: #EDF2F7;
+        color: #2C5282;
+        border-radius: 8px;
+        border: 1px solid #CBD5E0;
+        position: relative;
+      }
+      
+      .style-education .summary-block:before {
+        content: '📚';
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        opacity: 0.2;
+        font-size: 30px;
+      }
+      
+      .style-education .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .style-education h1 {
+        font-size: 26px;
+        color: #2C5282;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        padding-bottom: 0.8em;
+        border-bottom: 1px solid #CBD5E0;
+      }
+      
+      .style-education h2 {
+        font-size: 20px;
+        color: #3182CE;
+        position: relative;
+        padding: 0.3em 0;
+        display: inline-block;
+        margin-bottom: 1.2em;
+      }
+      
+      .style-education h2:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 10%;
+        width: 80%;
+        height: 2px;
+        background-color: #3182CE;
+        border-radius: 1px;
+      }
+      
+      /* 教育行业特色元素 */
+      .style-education .knowledge-point {
+        font-size: 18px;
+        color: #2C5282;
+        margin: 2em 0 1em;
+        padding-left: 1.2em;
+        position: relative;
+      }
+      
+      .style-education .knowledge-point:before {
+        content: '🔖';
+        position: absolute;
+        left: -5px;
+        top: 0;
+      }
+      
+      .style-education .key-concept {
+        background-color: rgba(49, 130, 206, 0.05);
+        border-left: 3px solid #3182CE;
+        padding: 12px 15px;
+        margin: 1.5em 0;
+        border-radius: 0 6px 6px 0;
+      }
+      
+      .style-education .link-style {
+        color: #2B6CB0;
+        text-decoration: underline;
+        text-decoration-style: solid;
+        text-decoration-thickness: 1px;
+      }
+      
+      .style-education .link-style:hover {
+        color: #1A365D;
+        text-decoration-thickness: 2px;
+      }
+      
+      .style-education ul .list-item:before {
+        content: '✎';
+        color: #3182CE;
+        position: absolute;
+        left: -1.4em;
+        font-size: 0.9em;
+      }
+      
+      .style-education code {
+        background-color: #EDF2F7;
+        color: #2C5282;
+      }
+      
+      .style-education pre {
+        background-color: #EDF2F7;
+        border: 1px solid #CBD5E0;
+        border-radius: 6px;
+      }
+      
+      .style-education .highlight-text {
+        color: #2C5282;
+        font-weight: 600;
+        background-color: rgba(49, 130, 206, 0.1);
+        padding: 0 3px;
+      }
+      
+      .style-education .section-divider {
+        background: linear-gradient(to right, transparent, #90CDF4, #3182CE, #90CDF4, transparent);
+      }
+      
+      .style-education img {
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(49, 130, 206, 0.1);
+        border: 1px solid #E6EDF7;
+      }
+      
+      /* 民生行业风格 - 增强版 */
+      .style-public {
+        font-family: "Inter", sans-serif;
+        background-color: #FCFEFC;
+        border-radius: 12px;
+        padding: 20px;
+        community-pattern: true;
+      }
+      
+      .style-public .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background-color: #F0FFF4;
+        color: #22543D;
+        border-radius: 8px;
+        border-left: 3px solid #38A169;
+        position: relative;
+      }
+      
+      .style-public .summary-block:after {
+        content: '🏘️';
+        position: absolute;
+        bottom: -10px;
+        right: 15px;
+        font-size: 30px;
+        opacity: 0.15;
+      }
+      
+      .style-public .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .style-public h1 {
+        font-size: 26px;
+        color: #22543D;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        background-color: #F0FFF4;
+        padding: 0.8em;
+        border-radius: 8px;
+        display: inline-block;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      
+      .style-public h2 {
+        font-size: 20px;
+        color: #2F855A;
+        position: relative;
+        padding: 0.2em 1em;
+        background-color: #F0FFF4;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 1.2em;
+      }
+      
+      /* 民生行业特色元素 */
+      .style-public .public-service {
+        font-size: 18px;
+        color: #22543D;
+        background-color: rgba(56, 161, 105, 0.1);
+        padding: 8px 15px;
+        border-radius: 6px;
+        margin: 2em 0 1em;
+        display: inline-block;
+      }
+      
+      .style-public .service-info {
+        display: flex;
+        align-items: flex-start;
+        background-color: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 1.5em 0;
+        border: 1px solid #E6F7EF;
+      }
+      
+      .style-public .service-icon {
+        font-size: 24px;
+        color: #38A169;
+        margin-right: 15px;
+        margin-top: 3px;
+      }
+      
+      .style-public .link-style {
+        color: #2F855A;
+        font-weight: 500;
+        border-bottom: 1px dotted #38A169;
+      }
+      
+      .style-public .link-style:hover {
+        color: #22543D;
+        border-bottom: 1px solid #38A169;
+      }
+      
+      .style-public ul .list-item:before {
+        content: '✓';
+        color: #38A169;
+        position: absolute;
+        left: -1.2em;
+        background-color: rgba(56, 161, 105, 0.1);
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 10px;
+        top: 6px;
+      }
+      
+      .style-public code {
+        background-color: #F0FFF4;
+        color: #22543D;
+      }
+      
+      .style-public pre {
+        background-color: #F0FFF4;
+        border: 1px solid #A7F3D0;
+        border-radius: 6px;
+      }
+      
+      .style-public .highlight-text {
+        color: #22543D;
+        background-color: rgba(56, 161, 105, 0.1);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      
+      .style-public .section-divider {
+        background: linear-gradient(to right, transparent, #A7F3D0, #38A169, #A7F3D0, transparent);
+      }
+      
+      .style-public img {
+        border: 3px solid #F0FFF4;
+        box-shadow: 0 6px 18px rgba(56, 161, 105, 0.1);
+        border-radius: 8px;
+      }
+      
+      /* 娱乐行业风格 - 增强版 */
+      .style-entertainment {
+        font-family: "Inter", sans-serif;
+        background-color: #FFFCF5;
+        border-radius: 12px;
+        padding: 20px;
+        stage-lights: true;
+      }
+      
+      .style-entertainment .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+        color: #C05621;
+        border-radius: 12px;
+        border: 1px solid #FFE0B2;
+        position: relative;
+      }
+      
+      .style-entertainment .summary-block:before {
+        content: '✨';
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 30px;
+        opacity: 0.3;
+      }
+      
+      .style-entertainment .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 700;
+        text-align: center;
+      }
+      
+      .style-entertainment h1 {
+        font-size: 28px;
+        color: #C05621;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        letter-spacing: 0.5px;
+        background: linear-gradient(90deg, rgba(237, 137, 54, 0) 0%, rgba(237, 137, 54, 0.1) 50%, rgba(237, 137, 54, 0) 100%);
+        padding: 0.5em 0;
+      }
+      
+      .style-entertainment h2 {
+        font-size: 21px;
+        color: #ED8936;
+        position: relative;
+        display: inline-block;
+        padding: 0 0.8em;
+        margin-bottom: 1.2em;
+      }
+      
+      .style-entertainment h2:before,
+      .style-entertainment h2:after {
+        content: '★';
+        color: #ED8936;
+        font-size: 0.8em;
+        opacity: 0.7;
+      }
+      
+      .style-entertainment h2:before {
+        margin-right: 0.5em;
+      }
+      
+      .style-entertainment h2:after {
+        margin-left: 0.5em;
+      }
+      
+      /* 娱乐行业特色元素 */
+      .style-entertainment .entertainment-highlight {
+        font-size: 19px;
+        color: #C05621;
+        background: linear-gradient(120deg, rgba(237, 137, 54, 0) 0%, rgba(237, 137, 54, 0.2) 50%, rgba(237, 137, 54, 0) 100%);
+        padding: 5px 15px;
+        margin: 2em 0 1em;
+        display: inline-block;
+        border-radius: 6px;
+      }
+      
+      .style-entertainment .star-profile {
+        background-color: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin: 1.5em 0;
+        border: 1px solid #FFE0B2;
+        box-shadow: 0 5px 15px rgba(237, 137, 54, 0.05);
+      }
+      
+      .style-entertainment .link-style {
+        color: #C05621;
+        font-weight: 600;
+        position: relative;
+        text-decoration: none;
+      }
+      
+      .style-entertainment .link-style:hover {
+        color: #9C4221;
+      }
+      
+      .style-entertainment .link-style:after {
+        content: '→';
+        margin-left: 5px;
+        font-size: 0.9em;
+        transition: margin-left 0.3s ease;
+      }
+      
+      .style-entertainment .link-style:hover:after {
+        margin-left: 8px;
+      }
+      
+      .style-entertainment ul .list-item:before {
+        content: '►';
+        color: #ED8936;
+        position: absolute;
+        left: -1.2em;
+        font-size: 0.9em;
+      }
+      
+      .style-entertainment code {
+        background-color: #FFF7ED;
+        color: #C05621;
+      }
+      
+      .style-entertainment pre {
+        background-color: #FFF7ED;
+        border: 1px solid #FFE0B2;
+        border-radius: 8px;
+      }
+      
+      .style-entertainment .highlight-text {
+        color: #C05621;
+        background: linear-gradient(120deg, rgba(237, 137, 54, 0) 0%, rgba(237, 137, 54, 0.2) 50%, rgba(237, 137, 54, 0) 100%);
+        padding: 0 4px;
+      }
+      
+      .style-entertainment .section-divider {
+        height: 2px;
+        background: linear-gradient(to right, transparent, #FFE0B2, #ED8936, #FFE0B2, transparent);
+        margin: 2em 0;
+      }
+      
+      .style-entertainment img {
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(237, 137, 54, 0.15);
+        transform: transition 0.3s ease;
+        border: 3px solid white;
+      }
+      
+      .style-entertainment img:hover {
+        transform: scale(1.02);
+      }
+      
+      /* 职场行业风格 - 增强版 */
+      .style-career {
+        font-family: "Inter", sans-serif;
+        background-color: #FCFBFD;
+        border-radius: 12px;
+        padding: 20px;
+        career-grid: true;
+      }
+      
+      .style-career .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background-color: #F6F3F9;
+        color: #553C9A;
+        border-radius: 8px;
+        border-left: 3px solid #805AD5;
+        position: relative;
+      }
+      
+      .style-career .summary-block:before {
+        content: '💼';
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        opacity: 0.2;
+        font-size: 30px;
+      }
+      
+      .style-career .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .style-career h1 {
+        font-size: 26px;
+        color: #553C9A;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        padding-bottom: 0.8em;
+        border-bottom: 2px solid #E9D8FD;
+      }
+      
+      .style-career h2 {
+        font-size: 20px;
+        color: #6B46C1;
+        position: relative;
+        display: inline-block;
+        padding: 0.3em 1em;
+        background-color: #F6F3F9;
+        border-radius: 4px;
+        margin-bottom: 1.2em;
+      }
+      
+      .style-career h2:before {
+        content: '💼';
+        margin-right: 0.5em;
+      }
+      
+      /* 职场行业特色元素 */
+      .style-career .career-tip {
+        font-size: 18px;
+        color: #553C9A;
+        background-color: #F6F3F9;
+        padding: 8px 15px;
+        border-radius: 6px;
+        margin: 2em 0 1em;
+        display: inline-block;
+        border-left: 3px solid #805AD5;
+      }
+      
+      .style-career .progress-box {
+        background-color: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 1.5em 0;
+        border: 1px solid #E9D8FD;
+      }
+      
+      .style-career .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        font-size: 14px;
+        color: #553C9A;
+      }
+      
+      .style-career .progress-bar {
+        height: 8px;
+        background-color: #F6F3F9;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      
+      .style-career .progress-fill {
+        height: 100%;
+        background-color: #805AD5;
+        border-radius: 4px;
+      }
+      
+      .style-career .link-style {
+        color: #6B46C1;
+        font-weight: 500;
+        position: relative;
+      }
+      
+      .style-career .link-style:after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 1px;
+        bottom: -1px;
+        left: 0;
+        background-color: #805AD5;
+        transition: height 0.3s ease;
+      }
+      
+      .style-career .link-style:hover:after {
+        height: 2px;
+      }
+      
+      .style-career ul .list-item:before {
+        content: '•';
+        color: #805AD5;
+        font-weight: bold;
+        position: absolute;
+        left: -1.2em;
+      }
+      
+      .style-career .tips-box {
+        background-color: #FAF5FF;
+        border-radius: 8px;
+        padding: 1.2em;
+        margin: 1.5em 0;
+        border-left: 3px solid #805AD5;
+      }
+      
+      .style-career code {
+        background-color: #F6F3F9;
+        color: #553C9A;
+      }
+      
+      .style-career pre {
+        background-color: #F6F3F9;
+        border-left: 3px solid #805AD5;
+        border-radius: 6px;
+      }
+      
+      .style-career .highlight-text {
+        color: #553C9A;
+        background-color: rgba(128, 90, 213, 0.1);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      
+      .style-career .section-divider {
+        background: linear-gradient(to right, transparent, #E9D8FD, #805AD5, #E9D8FD, transparent);
+      }
+      
+      .style-career img {
+        border: 1px solid #E9D8FD;
+        box-shadow: 0 6px 18px rgba(128, 90, 213, 0.1);
+        border-radius: 8px;
+      }
+      
+      /* 新增：健康医疗行业风格 - 增强版 */
+      .style-health {
+        font-family: "Inter", sans-serif;
+        background-color: #F0FDFA;
+        border-radius: 12px;
+        padding: 20px;
+        health-pattern: true;
+      }
+      
+      .style-health .summary-block {
+        padding: 1.5em;
+        margin: 2.5em 0;
+        background-color: #E0F2FE;
+        color: #075985;
+        border-radius: 8px;
+        border-left: 3px solid #0C8599;
+        position: relative;
+      }
+      
+      .style-health .summary-block:before {
+        content: '💊';
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        opacity: 0.2;
+        font-size: 30px;
+      }
+      
+      .style-health .heading-style {
+        margin-top: 2.5em;
+        margin-bottom: 1.5em;
+        font-weight: 600;
+        text-align: center;
+      }
+      
+      .style-health h1 {
+        font-size: 26px;
+        color: #0F766E;
+        margin: 0 0 1.8em 0;
+        text-align: center;
+        background-color: #E0F2FE;
+        padding: 0.8em;
+        border-radius: 8px;
+        display: inline-block;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      
+      .style-health h2 {
+        font-size: 20px;
+        color: #0C8599;
+        position: relative;
+        padding: 0.3em 1em;
+        background-color: #E0F2FE;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 1.2em;
+      }
+      
+      /* 健康医疗行业特色元素 */
+      .style-health .health-warning {
+        background-color: #FEF2F2;
+        border-left: 3px solid #DC2626;
+        padding: 12px 15px;
+        margin: 1.5em 0;
+        border-radius: 0 6px 6px 0;
+        color: #991B1B;
+        font-weight: 500;
+        position: relative;
+      }
+      
+      .style-health .health-warning:before {
+        content: '⚠️';
+        margin-right: 8px;
+      }
+      
+      .style-health .health-suggestion {
+        background-color: #ECFDF5;
+        border-left: 3px solid #059669;
+        padding: 12px 15px;
+        margin: 1.5em 0;
+        border-radius: 0 6px 6px 0;
+        color: #065F46;
+        position: relative;
+      }
+      
+      .style-health .health-suggestion:before {
+        content: '💡';
+        margin-right: 8px;
+      }
+      
+      .style-health .health-prevention {
+        font-size: 18px;
+        color: #0F766E;
+        background-color: rgba(12, 133, 153, 0.1);
+        padding: 8px 15px;
+        border-radius: 6px;
+        margin: 2em 0 1em;
+        display: inline-block;
+      }
+      
+      .style-health .health-care {
+        font-size: 18px;
+        color: #075985;
+        background-color: rgba(12, 133, 153, 0.1);
+        padding: 8px 15px;
+        border-radius: 6px;
+        margin: 2em 0 1em;
+        display: inline-block;
+      }
+      
+      .style-health .link-style {
+        color: #0284C7;
+        font-weight: 500;
+        position: relative;
+      }
+      
+      .style-health .link-style:after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 1px;
+        bottom: -1px;
+        left: 0;
+        background-color: #0284C7;
+        transition: all 0.3s ease;
+      }
+      
+      .style-health .link-style:hover:after {
+        height: 2px;
+        background-color: #0C4A6E;
+      }
+      
+      .style-health ul .list-item:before {
+        content: '•';
+        color: #0C8599;
+        font-weight: bold;
+        position: absolute;
+        left: -1.2em;
+      }
+      
+      .style-health code {
+        background-color: #E0F2FE;
+        color: #075985;
+      }
+      
+      .style-health pre {
+        background-color: #E0F2FE;
+        border-left: 3px solid #0C8599;
+        border-radius: 6px;
+      }
+      
+      .style-health .highlight-text {
+        color: #0F766E;
+        background-color: rgba(12, 133, 153, 0.1);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      
+      .style-health .section-divider {
+        background: linear-gradient(to right, transparent, #BAE6FD, #0C8599, #BAE6FD, transparent);
+        margin: 2em 0;
+      }
+      
+      .style-health img {
+        border: 3px solid #E0F2FE;
+        box-shadow: 0 6px 18px rgba(12, 133, 153, 0.1);
+        border-radius: 8px;
+        transition: transform 0.3s ease;
+      }
+      
+      .style-health img:hover {
+        transform: scale(1.02);
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // 初始化应用
+    init();
+  </script>
+</body>
+</html>

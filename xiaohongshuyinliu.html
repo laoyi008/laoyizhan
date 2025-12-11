@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老艺搞AI - 小红书加微引流图生成器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入GIF库和依赖的Worker脚本 -->
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E63946',
+                        secondary: '#F1FAEE',
+                        accent: '#1D3557',
+                        light: '#F1FAEE',
+                        dark: '#0D1B2A'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-magic text-primary text-3xl"></i>
+                <h1 class="text-2xl md:text-3xl font-bold text-accent">老艺搞AI</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" onclick="alert('联系开发者微信：laoyi006')"   class="text-gray-600 hover:text-primary transition-custom">
+                    <i class="fa fa-question-circle mr-1"></i>使用帮助
+                </a>
+                <a href="https://opus295md0.feishu.cn/wiki/VVLqwPDXXiQEkrkU1socjAawn17?from=from_copylink" class="text-gray-600 hover:text-primary transition-custom">
+                    <i class="fa fa-money mr-1"></i>打赏作者
+                </a>
+                <a href="https://opus295md0.feishu.cn/docx/OXMudppPHoMuq3xl2ZScqGa2nvd?from=from_copylink" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-custom">
+                    <i class="fa fa-star mr-1"></i>高级功能
+                </a>
+            </div>
+            <button class="md:hidden text-gray-600">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 全局提示组件 -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg z-50 flex items-center bg-blue-500 text-white opacity-0 transition-opacity duration-300">
+        <i id="toastIcon" class="fa mr-2"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 介绍部分 -->
+        <section class="mb-10 text-center">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-accent mb-4">小红书加微引流图生成器</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto mb-2">由于小红书对聊天中的文字审核严格，通过发送包含微信号的表情包方式可规避风险。使用本工具，快速生成适用于小红书聊天的加微信表情图！</p>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 my-6 max-w-2xl mx-auto text-left">
+                <p class="text-blue-700"><i class="fa fa-info-circle mr-2"></i>使用方法：输入信息 → 生成图片 → 保存生成的Gif图片 → 到聊天框发送 → 添加到表情收藏</p>
+            </div>
+            <p class="text-amber-600"><i class="fa fa-lightbulb-o mr-2"></i>建议多生成几张轮换使用，避免重复</p>
+            <p class="text-red-600">联系开发者：公众号：老艺搞AI&nbsp;&nbsp微信：laoyi006</p>
+        </section>
+
+        <!-- 生成器区域 -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 左侧：输入区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 transform hover:shadow-xl transition-custom">
+                <h3 class="text-xl font-semibold text-accent mb-6 flex items-center">
+                    <i class="fa fa-pencil-square-o mr-2 text-primary"></i>输入参数
+                </h3>
+                
+                <div class="space-y-6">
+                    <!-- 顶部文字 -->
+                    <div>
+                        <label for="topText" class="block text-gray-700 font-medium mb-2">顶部文字</label>
+                        <input 
+                            type="text" 
+                            id="topText" 
+                            placeholder="例如：你好呀~" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-custom"
+                            value="你好呀~"
+                        >
+                    </div>
+                    
+                    <!-- 主要文字 -->
+                    <div>
+                        <label for="mainText" class="block text-gray-700 font-medium mb-2">
+                            主要文字 <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="mainText" 
+                            placeholder="请输入微信号" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-custom"
+                            required
+                            value="wechat123456"
+                        >
+                        <p class="text-sm text-gray-500 mt-1">必填项，建议输入微信号</p>
+                    </div>
+                    
+                    <!-- 底部文字 -->
+                    <div>
+                        <label for="bottomText" class="block text-gray-700 font-medium mb-2">底部文字</label>
+                        <input 
+                            type="text" 
+                            id="bottomText" 
+                            placeholder="例如：可以加我详聊" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-custom"
+                            value="加我详聊~"
+                        >
+                    </div>
+                    
+                    <!-- 背景样式 -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-3">背景样式</label>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="disturbLine" class="w-5 h-5 text-primary focus:ring-primary" checked>
+                                <label for="disturbLine" class="text-gray-700">干扰线</label>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="randomEmoji" class="w-5 h-5 text-primary focus:ring-primary" checked>
+                                <label for="randomEmoji" class="text-gray-700">随机Emoji</label>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="checkbox" id="dynamicEffect" class="w-5 h-5 text-primary focus:ring-primary" checked disabled>
+                                <label for="dynamicEffect" class="text-gray-700">动态效果</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 按钮区域 -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                        <button 
+                            id="generateBtn" 
+                            class="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition-custom transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center"
+                        >
+                            <i class="fa fa-image mr-2"></i>生成图片
+                        </button>
+                        <button 
+                            id="saveBtn" 
+                            class="flex-1 bg-accent hover:bg-accent/90 text-white font-medium py-3 px-6 rounded-lg transition-custom transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center opacity-50 cursor-not-allowed"
+                            disabled
+                        >
+                            <i class="fa fa-download mr-2"></i>保存GIF
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：预览区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 transform hover:shadow-xl transition-custom flex flex-col">
+                <h3 class="text-xl font-semibold text-accent mb-6 flex items-center">
+                    <i class="fa fa-eye mr-2 text-primary"></i>预览效果
+                </h3>
+                
+                <div class="flex-1 flex flex-col items-center justify-center">
+                    <!-- 初始提示 -->
+                    <div id="initialPreview" class="text-center p-8">
+                        <i class="fa fa-picture-o text-6xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">请输入信息并点击"生成图片"按钮</p>
+                    </div>
+                    
+                    <!-- 加载状态 -->
+                    <div id="loadingPreview" class="text-center p-8 hidden">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+                        <p class="text-gray-600">正在生成图片...</p>
+                    </div>
+                    
+                    <!-- 预览画布 -->
+                    <div id="canvasContainer" class="hidden">
+                        <div class="relative border-2 border-gray-200 rounded-lg overflow-hidden shadow-inner bg-white">
+                            <canvas id="previewCanvas" width="400" height="400" class="max-w-full h-auto"></canvas>
+                            <canvas id="animationCanvas" width="400" height="400" class="absolute top-0 left-0 max-w-full h-auto"></canvas>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-center">
+                            <button id="regenerateBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg transition-custom flex items-center">
+                                <i class="fa fa-refresh mr-2"></i>重新生成
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 使用技巧 -->
+        <section class="mt-12 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 shadow">
+            <h3 class="text-xl font-semibold text-accent mb-4 flex items-center">
+                <i class="fa fa-lightbulb-o mr-2 text-yellow-500"></i>使用技巧
+            </h3>
+            <ul class="list-disc pl-6 text-gray-700 space-y-2">
+                <li>主要文字建议使用数字和字母组合，更不容易被检测</li>
+                <li>定期更换生成的图片样式，降低被系统识别的风险</li>
+                <li>可以尝试不同的背景组合，找到最适合自己的风格</li>
+                <li>生成的GIF图片可以直接保存到手机，方便随时使用</li>
+                <li>避免在短时间内重复发送相同的引流图</li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-accent text-white mt-16 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-magic text-primary text-2xl"></i>
+                        <span class="text-xl font-bold">老艺搞AI</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mt-2">专业的引流工具，助力高效推广</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-300 hover:text-white transition-custom">
+                        <i class="fa fa-weibo text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-custom">
+                        <i class="fa fa-wechat text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-custom">
+                        <i class="fa fa-github text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400 text-sm">
+                <p>© 2025 老艺搞AI - 所有权利保留</p>
+                <p class="mt-1">本工具仅供学习交流使用，请勿用于非法用途</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 全局变量
+        let animationId = null;
+        let emojis = [];
+        let lines = [];
+        let isAnimating = false;
+        
+        // DOM元素
+        const generateBtn = document.getElementById('generateBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const initialPreview = document.getElementById('initialPreview');
+        const loadingPreview = document.getElementById('loadingPreview');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const previewCanvas = document.getElementById('previewCanvas');
+        const animationCanvas = document.getElementById('animationCanvas');
+        const topTextInput = document.getElementById('topText');
+        const mainTextInput = document.getElementById('mainText');
+        const bottomTextInput = document.getElementById('bottomText');
+        const disturbLineCheckbox = document.getElementById('disturbLine');
+        const randomEmojiCheckbox = document.getElementById('randomEmoji');
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastText = document.getElementById('toastText');
+        
+        // Canvas上下文
+        const previewCtx = previewCanvas.getContext('2d');
+        const animationCtx = animationCanvas.getContext('2d');
+        
+        // 表情库
+        const emojiList = ['😊', '👍', '🎉', '✨', '❤️', '🌟', '💬', '📱', '🔗', '🤝', '🤗', '🙌', '💡', '🚀', '📈'];
+        
+        // 生成按钮点击事件
+        generateBtn.addEventListener('click', generateImage);
+        regenerateBtn.addEventListener('click', generateImage);
+        
+        // 保存GIF按钮点击事件
+        saveBtn.addEventListener('click', saveAsGIF);
+        
+        // 显示提示消息
+        function showToast(message, type = 'info') {
+            toastText.textContent = message;
+            
+            if (type === 'success') {
+                toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg z-50 flex items-center bg-green-500 text-white opacity-100 transition-opacity duration-300';
+                toastIcon.className = 'fa fa-check-circle mr-2';
+            } else if (type === 'error') {
+                toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg z-50 flex items-center bg-red-500 text-white opacity-100 transition-opacity duration-300';
+                toastIcon.className = 'fa fa-exclamation-circle mr-2';
+            } else {
+                toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg z-50 flex items-center bg-blue-500 text-white opacity-100 transition-opacity duration-300';
+                toastIcon.className = 'fa fa-info-circle mr-2';
+            }
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg z-50 flex items-center bg-blue-500 text-white opacity-0 transition-opacity duration-300';
+            }, 3000);
+        }
+        
+        // 生成图片函数
+        function generateImage() {
+            // 验证主要文字
+            const mainText = mainTextInput.value.trim();
+            if (!mainText) {
+                showToast('请输入主要文字（微信号）', 'error');
+                mainTextInput.focus();
+                return;
+            }
+            
+            // 显示加载状态
+            initialPreview.classList.add('hidden');
+            canvasContainer.classList.add('hidden');
+            loadingPreview.classList.remove('hidden');
+            
+            // 短暂延迟模拟生成过程
+            setTimeout(() => {
+                // 清除之前的动画
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                // 准备画布
+                previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+                animationCtx.clearRect(0, 0, animationCanvas.width, animationCanvas.height);
+                
+                // 生成背景
+                generateBackground();
+                
+                // 生成主要文字
+                generateMainText(mainText);
+                
+                // 生成顶部和底部文字
+                generateTopText(topTextInput.value.trim());
+                generateBottomText(bottomTextInput.value.trim());
+                
+                // 生成动画元素
+                generateAnimationElements();
+                
+                // 开始动画
+                startAnimation();
+                
+                // 更新显示状态
+                loadingPreview.classList.add('hidden');
+                canvasContainer.classList.remove('hidden');
+                
+                // 启用保存按钮
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                
+                // 提示成功
+                showToast('图片生成成功，可点击保存GIF', 'success');
+            }, 800);
+        }
+        
+        // 生成背景
+        function generateBackground() {
+            // 随机背景色
+            const bgColors = [
+                '#ffffff', '#f8f9fa', '#f1faee', '#e3f2fd', '#fff8e1',
+                '#fce4ec', '#e8f5e9', '#ede7f6', '#fff3e0'
+            ];
+            const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            
+            // 填充背景
+            previewCtx.fillStyle = bgColor;
+            previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+            
+            // 添加纹理
+            if (Math.random() > 0.3) {
+                previewCtx.fillStyle = 'rgba(0, 0, 0, 0.02)';
+                for (let i = 0; i < 500; i++) {
+                    const x = Math.random() * previewCanvas.width;
+                    const y = Math.random() * previewCanvas.height;
+                    const size = Math.random() * 2;
+                    previewCtx.beginPath();
+                    previewCtx.arc(x, y, size, 0, Math.PI * 2);
+                    previewCtx.fill();
+                }
+            }
+        }
+        
+        // 生成主要文字
+        function generateMainText(text) {
+            // 随机选择一种文字处理方式
+            const processingMethod = Math.floor(Math.random() * 3);
+            
+            previewCtx.fillStyle = '#1D3557';
+            previewCtx.textAlign = 'center';
+            
+            switch (processingMethod) {
+                case 0:
+                    // 分割处理
+                    splitTextProcessing(text);
+                    break;
+                case 1:
+                    // 曲线处理
+                    curveTextProcessing(text);
+                    break;
+                case 2:
+                    // 随机位置处理
+                    randomPositionProcessing(text);
+                    break;
+            }
+        }
+        
+        // 分割文字处理
+        function splitTextProcessing(text) {
+            const chars = text.split('');
+            const centerX = previewCanvas.width / 2;
+            const centerY = previewCanvas.height / 2;
+            const fontSize = Math.min(40, 300 / chars.length);
+            
+            previewCtx.font = `bold ${fontSize}px Arial, sans-serif`;
+            
+            // 计算总宽度
+            let totalWidth = 0;
+            chars.forEach(char => {
+                totalWidth += previewCtx.measureText(char).width + 10;
+            });
+            
+            let currentX = centerX - totalWidth / 2;
+            
+            chars.forEach((char, index) => {
+                // 随机上下偏移
+                const yOffset = (Math.random() - 0.5) * 20;
+                previewCtx.fillText(char, currentX, centerY + yOffset);
+                currentX += previewCtx.measureText(char).width + 10;
+            });
+        }
+        
+        // 曲线文字处理
+        function curveTextProcessing(text) {
+            const chars = text.split('');
+            const centerX = previewCanvas.width / 2;
+            const centerY = previewCanvas.height / 2;
+            const radius = Math.min(100, previewCanvas.width / 4);
+            const fontSize = Math.min(36, 200 / chars.length);
+            
+            previewCtx.font = `bold ${fontSize}px Arial, sans-serif`;
+            
+            // 计算角度范围
+            const startAngle = 1.2 * Math.PI;
+            const endAngle = 1.8 * Math.PI;
+            const angleStep = (endAngle - startAngle) / (chars.length - 1 || 1);
+            
+            chars.forEach((char, index) => {
+                const angle = startAngle + index * angleStep;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                // 保存状态并旋转文字以跟随曲线
+                previewCtx.save();
+                previewCtx.translate(x, y);
+                previewCtx.rotate(angle + Math.PI / 2);
+                previewCtx.fillText(char, 0, 0);
+                previewCtx.restore();
+            });
+        }
+        
+        // 随机位置文字处理
+        function randomPositionProcessing(text) {
+            const chars = text.split('');
+            const centerX = previewCanvas.width / 2;
+            const centerY = previewCanvas.height / 2;
+            const fontSize = Math.min(40, 250 / chars.length);
+            
+            previewCtx.font = `bold ${fontSize}px Arial, sans-serif`;
+            
+            // 创建一个虚拟圆，文字将分布在这个圆内
+            const radius = Math.min(80, previewCanvas.width / 5);
+            
+            chars.forEach(char => {
+                // 随机角度和距离
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * radius;
+                
+                // 计算位置
+                const x = centerX + distance * Math.cos(angle);
+                const y = centerY + distance * Math.sin(angle);
+                
+                // 随机旋转
+                const rotation = (Math.random() - 0.5) * 0.5; // -0.25 到 0.25 弧度
+                
+                previewCtx.save();
+                previewCtx.translate(x, y);
+                previewCtx.rotate(rotation);
+                previewCtx.fillText(char, 0, 0);
+                previewCtx.restore();
+            });
+        }
+        
+        // 生成顶部文字
+        function generateTopText(text) {
+            if (!text) return;
+            
+            previewCtx.fillStyle = '#457b9d';
+            previewCtx.font = 'bold 20px Arial, sans-serif';
+            previewCtx.textAlign = 'center';
+            previewCtx.fillText(text, previewCanvas.width / 2, 60);
+        }
+        
+        // 生成底部文字
+        function generateBottomText(text) {
+            if (!text) return;
+            
+            previewCtx.fillStyle = '#457b9d';
+            previewCtx.font = 'bold 18px Arial, sans-serif';
+            previewCtx.textAlign = 'center';
+            previewCtx.fillText(text, previewCanvas.width / 2, previewCanvas.height - 40);
+        }
+        
+        // 生成动画元素
+        function generateAnimationElements() {
+            emojis = [];
+            lines = [];
+            
+            // 生成随机表情
+            if (randomEmojiCheckbox.checked) {
+                const emojiCount = Math.floor(Math.random() * 5) + 3; // 3-7个表情
+                
+                for (let i = 0; i < emojiCount; i++) {
+                    // 基础位置（固定，用于帧动画计算）
+                    const baseX = 50 + Math.random() * 300;
+                    const baseY = 50 + Math.random() * 300;
+                    
+                    emojis.push({
+                        emoji: emojiList[Math.floor(Math.random() * emojiList.length)],
+                        x: baseX, // 当前位置（实时动画用）
+                        y: baseY,
+                        size: Math.random() * 10 + 16, // 16-26px
+                        dx: (Math.random() - 0.5) * 0.5, // 实时动画速度
+                        dy: (Math.random() - 0.5) * 0.5,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotationSpeed: (Math.random() - 0.5) * 0.02,
+                        // GIF帧计算所需参数
+                        baseX: baseX,
+                        baseY: baseY,
+                        amplitude: 8 + Math.random() * 6, // 动画振幅
+                        frequency: 0.02 + Math.random() * 0.02, // 动画频率
+                        phase: Math.random() * Math.PI * 2 // 动画相位
+                    });
+                }
+            }
+            
+            // 生成干扰线
+            if (disturbLineCheckbox.checked) {
+                const lineCount = Math.floor(Math.random() * 3) + 2; // 2-4条线
+                
+                for (let i = 0; i < lineCount; i++) {
+                    const points = [];
+                    const pointCount = Math.floor(Math.random() * 3) + 3; // 3-5个点
+                    
+                    for (let j = 0; j < pointCount; j++) {
+                        const baseX = Math.random() * previewCanvas.width;
+                        const baseY = Math.random() * previewCanvas.height;
+                        
+                        points.push({
+                            x: baseX,
+                            y: baseY,
+                            offsetX: (Math.random() - 0.5) * 2,
+                            offsetY: (Math.random() - 0.5) * 2,
+                            // GIF帧计算所需参数
+                            baseX: baseX,
+                            baseY: baseY,
+                            amplitude: 3 + Math.random() * 2
+                        });
+                    }
+                    
+                    lines.push({
+                        points: points,
+                        color: `rgba(${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 150)}, 0.2)`,
+                        width: Math.random() * 1.5 + 0.5, // 0.5-2px
+                        speed: Math.random() * 0.05 + 0.02
+                    });
+                }
+            }
+        }
+        
+        // 开始动画
+        function startAnimation() {
+            isAnimating = true;
+            animate();
+        }
+        
+        // 动画循环
+        function animate() {
+            if (!isAnimating) return;
+            
+            // 清除动画画布
+            animationCtx.clearRect(0, 0, animationCanvas.width, animationCanvas.height);
+            
+            // 绘制表情动画
+            emojis.forEach(emoji => {
+                // 更新位置
+                emoji.x += emoji.dx;
+                emoji.y += emoji.dy;
+                emoji.rotation += emoji.rotationSpeed;
+                
+                // 边界检测
+                if (emoji.x < 0 || emoji.x > animationCanvas.width) {
+                    emoji.dx = -emoji.dx;
+                }
+                if (emoji.y < 0 || emoji.y > animationCanvas.height) {
+                    emoji.dy = -emoji.dy;
+                }
+                
+                // 绘制表情
+                animationCtx.font = `${emoji.size}px Arial, sans-serif`;
+                animationCtx.textAlign = 'center';
+                animationCtx.textBaseline = 'middle';
+                
+                animationCtx.save();
+                animationCtx.translate(emoji.x, emoji.y);
+                animationCtx.rotate(emoji.rotation);
+                animationCtx.fillText(emoji.emoji, 0, 0);
+                animationCtx.restore();
+            });
+            
+            // 绘制干扰线动画
+            lines.forEach(line => {
+                // 更新点位置
+                line.points.forEach(point => {
+                    point.x += Math.sin(Date.now() * line.speed + point.offsetX) * 0.5;
+                    point.y += Math.cos(Date.now() * line.speed + point.offsetY) * 0.5;
+                });
+                
+                // 绘制线
+                animationCtx.beginPath();
+                animationCtx.moveTo(line.points[0].x, line.points[0].y);
+                
+                for (let i = 1; i < line.points.length; i++) {
+                    animationCtx.lineTo(line.points[i].x, line.points[i].y);
+                }
+                
+                animationCtx.strokeStyle = line.color;
+                animationCtx.lineWidth = line.width;
+                animationCtx.stroke();
+            });
+            
+            // 继续动画
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // 保存为GIF
+        function saveAsGIF() {
+            // 验证是否有动画元素
+            if (emojis.length === 0 && lines.length === 0) {
+                showToast('请至少勾选"随机Emoji"或"干扰线"以生成动态GIF', 'error');
+                return;
+            }
+            
+            // 显示生成状态
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>生成GIF中...';
+            showToast('正在生成GIF，请稍候（约3-5秒）');
+            
+            // 暂停实时动画，避免帧捕获冲突
+            const wasAnimating = isAnimating;
+            if (wasAnimating) {
+                isAnimating = false;
+                cancelAnimationFrame(animationId);
+            }
+            
+            try {
+                // 创建GIF实例
+                const gif = new GIF({
+                    workers: 1,
+                    quality: 12,
+                    width: previewCanvas.width,
+                    height: previewCanvas.height,
+                    workerScript: 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js',
+                    debug: false
+                });
+                
+                // 生成GIF帧
+                const frameCount = 15; // 15帧
+                const frameDelay = 150; // 每帧150ms
+                
+                // 计算每帧的动画状态并添加到GIF
+                for (let i = 0; i < frameCount; i++) {
+                    // 创建临时画布
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = previewCanvas.width;
+                    tempCanvas.height = previewCanvas.height;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    
+                    // 绘制基础图像
+                    tempCtx.drawImage(previewCanvas, 0, 0);
+                    
+                    // 计算当前帧的进度
+                    const progress = i / frameCount;
+                    
+                    // 绘制表情的当前帧
+                    emojis.forEach(emoji => {
+                        const x = emoji.baseX + Math.sin(progress * Math.PI * 2 + emoji.phase) * emoji.amplitude;
+                        const y = emoji.baseY + Math.cos(progress * Math.PI * 2 + emoji.phase) * emoji.amplitude;
+                        const rotation = emoji.rotation + emoji.rotationSpeed * i;
+                        
+                        tempCtx.save();
+                        tempCtx.translate(x, y);
+                        tempCtx.rotate(rotation);
+                        tempCtx.font = `${emoji.size}px Arial, sans-serif`;
+                        tempCtx.textAlign = 'center';
+                        tempCtx.textBaseline = 'middle';
+                        tempCtx.fillText(emoji.emoji, 0, 0);
+                        tempCtx.restore();
+                    });
+                    
+                    // 绘制干扰线的当前帧
+                    lines.forEach(line => {
+                        tempCtx.beginPath();
+                        tempCtx.strokeStyle = line.color;
+                        tempCtx.lineWidth = line.width;
+                        
+                        line.points.forEach((point, j) => {
+                            const x = point.baseX + Math.sin(progress * Math.PI * 2 + j) * point.amplitude;
+                            const y = point.baseY + Math.cos(progress * Math.PI * 2 + j) * point.amplitude;
+                            
+                            if (j === 0) {
+                                tempCtx.moveTo(x, y);
+                            } else {
+                                tempCtx.lineTo(x, y);
+                            }
+                        });
+                        
+                        tempCtx.stroke();
+                    });
+                    
+                    // 添加帧到GIF
+                    gif.addFrame(tempCanvas, { delay: frameDelay, copy: true });
+                }
+                
+                // 监听GIF生成完成事件
+                gif.on('finished', function(blob) {
+                    // 验证生成的是否为GIF格式
+                    if (blob.type !== 'image/gif') {
+                        throw new Error('生成的文件不是GIF格式');
+                    }
+                    
+                    // 创建下载链接
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `wechat-qrcode-${Date.now()}.gif`;
+                    a.type = 'image/gif';
+                    
+                    // 触发下载
+                    requestAnimationFrame(() => {
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => {
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                        }, 100);
+                    });
+                    
+                    // 恢复按钮状态和动画
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa fa-download mr-2"></i>保存GIF';
+                    if (wasAnimating) {
+                        startAnimation();
+                    }
+                    
+                    // 提示成功
+                    showToast('GIF生成成功，已开始下载！', 'success');
+                });
+                
+                // 监听GIF生成错误
+                gif.on('error', function(error) {
+                    throw new Error(`GIF生成错误：${error.message}`);
+                });
+                
+                // 开始渲染GIF
+                gif.render();
+                
+            } catch (error) {
+                // 异常处理
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fa fa-download mr-2"></i>保存GIF';
+                if (wasAnimating) {
+                    startAnimation();
+                }
+                
+                showToast(`GIF生成失败：${error.message}`, 'error');
+                console.error('GIF生成错误：', error);
+                
+                // 备选方案：提供静态图片下载
+                try {
+                    const staticUrl = previewCanvas.toDataURL('image/png');
+                    const a = document.createElement('a');
+                    a.href = staticUrl;
+                    a.download = `wechat-qrcode-backup-${Date.now()}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showToast('已为您下载静态图片作为备选', 'info');
+                } catch (e) {
+                    console.error('静态图片下载失败：', e);
+                }
+            }
+        }
+        
+        // 页面卸载时停止动画
+        window.addEventListener('beforeunload', () => {
+            isAnimating = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        });
+    </script>
+</body>
+</html>
